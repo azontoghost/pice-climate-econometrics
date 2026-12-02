@@ -1,0 +1,7 @@
+v 3
+d 'PICE': Physics-Informed Causal Econometrics (PICE 2.0)
+d Distribution-Date: 20261125
+f pice.ado
+f pice_p.ado
+f pice_estat.ado
+f pice.sthlp

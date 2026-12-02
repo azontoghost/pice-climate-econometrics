@@ -1,0 +1,14 @@
+Package: piceR
+Type: Package
+Title: Physics-Informed Causal Econometrics (PICE 2.0)
+Version: 2.0.0
+Authors@R: person("PICE", "Contributors", email = "pice@example.org", role = c("aut", "cre"))
+Description: Couples a two-box physical climate emulator with Double Machine Learning,
+    physical shift-share instrumental variables, thermodynamic monotonicity constraints,
+    spatiotemporal Conley HAC standard errors, and boundary-valid Rademacher cluster
+    wild bootstrap inference.
+License: MIT
+Encoding: UTF-8
+Imports: stats, graphics
+Suggests: arrow, fixest, testthat
+RoxygenNote: 7.3.1

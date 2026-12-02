@@ -1,0 +1,67 @@
+# Python / Build / Test Caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Code-Only Policy: Manuscripts, Internal Docs, Submission Packets, Outputs & Data
+paper/
+docs/
+submission/
+output/
+data/
+
+# Private, Confidential & Credential Files
+*private*
+*confidential*
+*secret*
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Non-Code Documents, LaTeX Artifacts & Generated Media/Data Binaries
+*.pdf
+*.tex
+*.bib
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.docx
+*.doc
+*.pptx
+*.xlsx
+*.xls
+*.png
+*.jpg
+*.jpeg
+*.tif
+*.tiff
+*.nc
+*.gpkg
+*.shp
+*.dbf
+*.shx
+*.prj
+*.cpg
+*.parquet
+*.dta
+*.npy
+*.zip
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,59 @@
+# config/params.yaml
+# Single source of truth for Python, R, and Stata in the PICE 2.0 pipeline.
+
+regime:
+  sim_n_regions: 60
+  sim_t_train: 50
+  sim_t_ood: 30
+  start_year: 1990
+  train_end_year: 2010
+
+physics_ebm:
+  c_surface: 8.0
+  c_deep: 100.0
+  lam_feedback: 1.13
+  gamma_exchange: 0.70
+  m0_co2: 280.0
+  eta_forcing: 5.35
+  delta0_sink: 0.015
+  kappa_sink: 0.18
+  phi_airborne: 0.48
+
+adaptation_decay:
+  rho_adapt: 0.65
+  kappa_decay: 0.25
+
+pice_estimator:
+  w_star_true: 1.8
+  discover_w_star: true
+  w_star_grid_min: 1.1
+  w_star_grid_max: 2.3
+  w_star_grid_n: 25
+  wb_threshold_c: 28.0
+  lambda_phys: 2.5
+  alpha_convexity: 1.0
+  n_spatial_clusters: 3
+  n_time_blocks: 4
+  time_buffer: 1
+
+conley_inference:
+  dist_cutoff_km: 500
+  max_lag: 5
+  n_bootstrap: 300
+  seed: 42
+
+scc:
+  horizon_years: 100
+  discount_rate: 0.025
+  pulse_gtc: 1.0
+
+paths:
+  panel_base: "data/interim/pice_panel"
+  residuals_base: "data/interim/pice_dml_residuals"
+  beta_base: "data/interim/pice_beta_hat"
+  diagnostics_json: "data/interim/pice_diagnostics.json"
+  r_conley_csv: "output/tables/pice_conley_inference.csv"
+  stata_twfe_csv: "output/tables/twfe_benchmarks.csv"
+  final_latex_tex: "output/tables/table_main_comparison.tex"
+  mc_summary_csv: "output/tables/monte_carlo_summary.csv"
+  figures_dir: "output/figures"

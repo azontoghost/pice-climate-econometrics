@@ -1,0 +1,64 @@
+name: PICE 2.0 Pipeline CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build PICE replication image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: pice-replication:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Run physics & econometric unit tests
+        run: |
+          docker run --rm pice-replication:ci pytest -v tests/test_pice_physics.py
+
+      - name: Prepare host mount directories
+        run: mkdir -p data/interim output/tables output/logs output/figures
+
+      - name: Run Python + R pipeline smoke test
+        run: |
+          docker run --rm \
+            -e PICE_SMOKE_TEST=1 \
+            -v "${{ github.workspace }}/data:/app/data" \
+            -v "${{ github.workspace }}/output:/app/output" \
+            pice-replication:ci \
+            make opensource
+
+      - name: Verify handoffs and R Conley inference output
+        run: |
+          set -e
+          test -s data/interim/pice_panel.parquet
+          test -s data/interim/pice_dml_residuals.parquet
+          test -s data/interim/pice_beta_hat.parquet
+          test -s output/tables/pice_conley_inference.csv
+          cat output/tables/pice_conley_inference.csv
+
+      - name: Upload smoke-test outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pice-ci-outputs
+          path: |
+            output/tables/
+            output/logs/
+            output/figures/
+          retention-days: 7

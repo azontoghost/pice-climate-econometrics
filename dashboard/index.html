@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>PICE 2.0 — Interactive Climate-Economy Policy Simulator</title>
+<style>
+  :root {
+    --bg: #0b1120; --panel: #111827; --border: #1e293b; --text: #f1f5f9;
+    --muted: #94a3b8; --accent: #38bdf8; --danger: #f87171; --warn: #fbbf24; --ok: #34d399;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  header { padding: 18px 28px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  header h1 { margin: 0; font-size: 20px; letter-spacing: -0.01em; }
+  header span { color: var(--muted); font-size: 13px; }
+  .layout { display: grid; grid-template-columns: 340px 1fr; min-height: calc(100vh - 68px); }
+  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+  aside { background: var(--panel); border-right: 1px solid var(--border); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .ssp-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .ssp-btn { background: #1e293b; border: 1px solid #334155; color: var(--text); padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; }
+  .ssp-btn.active { background: #0284c7; border-color: #38bdf8; }
+  .ctrl { display: flex; flex-direction: column; gap: 4px; }
+  .ctrl-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .ctrl-head strong { color: var(--text); }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  main { padding: 22px 26px; display: flex; flex-direction: column; gap: 18px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+  .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .kpi .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .kpi .val { font-size: 24px; font-weight: 700; margin-top: 4px; color: var(--accent); }
+  .kpi .sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .card h3 { margin: 0 0 10px 0; font-size: 14px; color: var(--text); }
+  canvas { width: 100%; height: 270px; display: block; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>PICE 2.0 — Coupled Climate-Economy Policy Simulator</h1>
+    <span>Two-Box Energy Balance + Carbon-Cycle Feedback + Adaptation Decay + Tipping Discovery</span>
+  </div>
+  <span id="calib-badge">Loaded Calibration</span>
+</header>
+
+<div class="layout">
+  <aside>
+    <div style="font-size:12px; text-transform:uppercase; color:var(--muted); letter-spacing:0.06em;">Emissions Scenario</div>
+    <div class="ssp-row">
+      <button class="ssp-btn" data-ssp="ssp1">SSP1-1.9 (Net Zero)</button>
+      <button class="ssp-btn active" data-ssp="ssp2">SSP2-4.5 (Middle)</button>
+      <button class="ssp-btn" data-ssp="ssp3">SSP3-7.0 (High)</button>
+      <button class="ssp-btn" data-ssp="ssp5">SSP5-8.5 (Fossil)</button>
+    </div>
+
+    <div class="ctrl">
+      <div class="ctrl-head"><span>Equilibrium Climate Sensitivity (ECS)</span><strong id="val-ecs">3.2 °C</strong></div>
+      <input id="sl-ecs" type="range" min="1.8" max="5.0" step="0.1" value="3.2"/>
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-head"><span>Policy Emissions Abatement</span><strong id="val-abate">20 %</strong></div>
+      <input id="sl-abate" type="range" min="0" max="90" step="5" value="20"/>
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-head"><span>Adaptation Investment Boost</span><strong id="val-adapt">+0.05</strong></div>
+      <input id="sl-adapt" type="range" min="0" max="0.35" step="0.01" value="0.05"/>
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-head"><span>Adaptation Decay Rate (&kappa;<sub>A</sub>)</span><strong id="val-kappa">0.25</strong></div>
+      <input id="sl-kappa" type="range" min="0" max="0.50" step="0.01" value="0.25"/>
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-head"><span>Tipping Threshold (W*)</span><strong id="val-wstar">1.85 °C</strong></div>
+      <input id="sl-wstar" type="range" min="1.2" max="2.6" step="0.05" value="1.85"/>
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-head"><span>Social Discount Rate (r)</span><strong id="val-disc">2.5 %</strong></div>
+      <input id="sl-disc" type="range" min="1.0" max="5.0" step="0.25" value="2.5"/>
+    </div>
+  </aside>
+
+  <main>
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">2100 Surface Warming</div><div class="val" id="kpi-temp">--</div><div class="sub" id="kpi-tip">Tipping year: --</div></div>
+      <div class="kpi"><div class="lbl">PICE Implied SCC</div><div class="val" id="kpi-scc-pice">--</div><div class="sub">$/tCO2 (Two-Box + Decay)</div></div>
+      <div class="kpi"><div class="lbl">Naive TWFE SCC</div><div class="val" style="color:var(--danger)" id="kpi-scc-twfe">--</div><div class="sub" id="kpi-scc-gap">Underestimation: --</div></div>
+      <div class="kpi"><div class="lbl">2100 GDP Damage (PICE)</div><div class="val" style="color:var(--warn)" id="kpi-dmg">--</div><div class="sub" id="kpi-adapt-end">End Adaptation Stock: --</div></div>
+    </div>
+
+    <div class="charts">
+      <div class="card">
+        <h3>100-Year Surface Warming Trajectory (T<sub>s</sub>) vs. Tipping W*</h3>
+        <canvas id="cv-temp"></canvas>
+        <div class="legend">
+          <span><span class="dot" style="background:#38bdf8"></span>Policy Trajectory</span>
+          <span><span class="dot" style="background:#64748b"></span>No-Abatement Baseline</span>
+          <span><span class="dot" style="background:#f87171"></span>Tipping Threshold W*</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Causal Output Loss Trajectory: PICE 2.0 vs. Static-Adapt vs. TWFE</h3>
+        <canvas id="cv-dmg"></canvas>
+        <div class="legend">
+          <span><span class="dot" style="background:#38bdf8"></span>PICE 2.0 (Decay-Aware)</span>
+          <span><span class="dot" style="background:#34d399"></span>PICE (Static Adaptation)</span>
+          <span><span class="dot" style="background:#f87171"></span>Naive Panel TWFE</span>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="pice_data.js"></script>
+<script>
+(function () {
+  const cal = window.PICE_CALIBRATION || {
+    w_star: 1.85,
+    beta_pice: [-0.37, 0.32, -0.81, 0.03],
+    beta_twfe: [0.65, -0.21, -0.25, 0.47],
+    ebm: { c_surface: 8.0, c_deep: 100.0, gamma_exchange: 0.70, m0_co2: 280.0, eta_forcing: 5.35, delta0_sink: 0.015, kappa_sink: 0.18, phi_airborne: 0.48 }
+  };
+
+  document.getElementById("sl-wstar").value = cal.w_star.toFixed(2);
+  document.getElementById("calib-badge").textContent =
+    `Calibrated W*=${cal.w_star.toFixed(2)}°C | F_min=${(cal.f_min || 115).toFixed(1)} | OOD RMSE=${(cal.ood_rmse_pice || 0.18).toFixed(3)}`;
+
+  const SSP_PATHS = {
+    ssp1: { start: 11.0, end: 1.0 },
+    ssp2: { start: 12.0, end: 18.0 },
+    ssp3: { start: 12.5, end: 29.0 },
+    ssp5: { start: 13.0, end: 40.0 }
+  };
+  let activeSSP = "ssp2";
+
+  function simulate(ecs, abatePct, adaptBoost, kappaA, wStar, rPct, pulseGtc) {
+    const H = 80;
+    const ebm = cal.ebm;
+    const lam = 3.7 / ecs;
+    const ssp = SSP_PATHS[activeSSP];
+
+    const ts = new Float64Array(H), td = new Float64Array(H), m = new Float64Array(H);
+    const tsBase = new Float64Array(H), tdBase = new Float64Array(H), mBase = new Float64Array(H);
+    const tsPulse = new Float64Array(H), tdPulse = new Float64Array(H), mPulse = new Float64Array(H);
+
+    m[0] = mBase[0] = mPulse[0] = 420.0;
+    ts[0] = tsBase[0] = tsPulse[0] = 1.25;
+    td[0] = tdBase[0] = tdPulse[0] = 0.55;
+
+    const aDecay = new Float64Array(H), aPulse = new Float64Array(H);
+    const zBase = Math.min(0.95, 0.50 + adaptBoost);
+    aDecay[0] = aPulse[0] = zBase;
+
+    const dmgPice = new Float64Array(H), dmgStatic = new Float64Array(H), dmgTwfe = new Float64Array(H);
+    const bp = cal.beta_pice, bt = cal.beta_twfe;
+
+    let sccPice = 0.0, sccTwfe = 0.0;
+    const r = rPct / 100.0;
+
+    function stepBox(mPrev, tsPrev, tdPrev, emit) {
+      const delta = ebm.delta0_sink * Math.exp(-ebm.kappa_sink * tsPrev);
+      const mNext = ebm.m0_co2 + (1 - delta) * (mPrev - ebm.m0_co2) + ebm.phi_airborne * emit;
+      const f = ebm.eta_forcing * Math.log(mNext / ebm.m0_co2);
+      const dts = (f - lam * tsPrev - ebm.gamma_exchange * (tsPrev - tdPrev)) / ebm.c_surface;
+      const dtd = (ebm.gamma_exchange * (tsPrev - tdPrev)) / ebm.c_deep;
+      return [mNext, tsPrev + dts, tdPrev + dtd];
+    }
+
+    function evalPice(w, a) {
+      const h = Math.max(0, w - wStar);
+      return bp[0] * w + bp[1] * w * a + bp[2] * h * h + bp[3] * h * h * a;
+    }
+    function evalTwfe(w, a) {
+      return bt[0] * w + bt[1] * w * a + bt[2] * w * w + bt[3] * w * w * a;
+    }
+
+    for (let t = 0; t < H; t++) {
+      const frac = t / (H - 1);
+      const eRaw = ssp.start + (ssp.end - ssp.start) * frac;
+      const ePol = eRaw * (1 - abatePct / 100.0);
+      const ePul = ePol + (t === 1 ? pulseGtc : 0.0);
+
+      if (t > 0) {
+        [m[t], ts[t], td[t]] = stepBox(m[t - 1], ts[t - 1], td[t - 1], ePol);
+        [mBase[t], tsBase[t], tdBase[t]] = stepBox(mBase[t - 1], tsBase[t - 1], tdBase[t - 1], eRaw);
+        [mPulse[t], tsPulse[t], tdPulse[t]] = stepBox(mPulse[t - 1], tsPulse[t - 1], tdPulse[t - 1], ePul);
+
+        aDecay[t] = Math.max(0.05, Math.min(0.95, 0.35 * zBase + 0.65 * aDecay[t - 1] - kappaA * Math.max(0, ts[t - 1] - wStar)));
+        aPulse[t] = Math.max(0.05, Math.min(0.95, 0.35 * zBase + 0.65 * aPulse[t - 1] - kappaA * Math.max(0, tsPulse[t - 1] - wStar)));
+      }
+
+      dmgPice[t] = -evalPice(ts[t], aDecay[t]);
+      dmgStatic[t] = -evalPice(ts[t], zBase);
+      dmgTwfe[t] = -evalTwfe(ts[t], aDecay[t]);
+
+      const disc = Math.exp(-r * t);
+      sccPice += disc * (-(evalPice(tsPulse[t], aPulse[t]) - evalPice(ts[t], aDecay[t]))) * 200.0;
+      sccTwfe += disc * (-(evalTwfe(tsPulse[t], aPulse[t]) - evalTwfe(ts[t], aDecay[t]))) * 200.0;
+    }
+
+    return { ts, tsBase, dmgPice, dmgStatic, dmgTwfe, sccPice, sccTwfe, aEnd: aDecay[H - 1] };
+  }
+
+  function drawLineChart(canvasId, seriesList, yLabel, hLineY) {
+    const cv = document.getElementById(canvasId);
+    const dpr = window.devicePixelRatio || 1;
+    const rect = cv.getBoundingClientRect();
+    cv.width = rect.width * dpr;
+    cv.height = rect.height * dpr;
+    const ctx = cv.getContext("2d");
+    ctx.scale(dpr, dpr);
+
+    const W = rect.width, H = rect.height;
+    const pad = { l: 46, r: 16, t: 14, b: 28 };
+    ctx.clearRect(0, 0, W, H);
+
+    let yMin = Infinity, yMax = -Infinity;
+    for (const s of seriesList) {
+      for (const v of s.data) { yMin = Math.min(yMin, v); yMax = Math.max(yMax, v); }
+    }
+    if (hLineY !== null) { yMin = Math.min(yMin, hLineY); yMax = Math.max(yMax, hLineY); }
+    const span = Math.max(yMax - yMin, 0.2);
+    yMin -= 0.08 * span; yMax += 0.10 * span;
+
+    const px = (i, n) => pad.l + (i / (n - 1)) * (W - pad.l - pad.r);
+    const py = (v) => pad.t + (1 - (v - yMin) / (yMax - yMin)) * (H - pad.t - pad.b);
+
+    // Grid
+    ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1;
+    ctx.fillStyle = "#94a3b8"; ctx.font = "11px sans-serif";
+    for (let g = 0; g <= 4; g++) {
+      const val = yMin + (g / 4) * (yMax - yMin);
+      const y = py(val);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+      ctx.fillText(val.toFixed(1), 6, y + 3);
+    }
+    for (let yr = 2020; yr <= 2100; yr += 20) {
+      const idx = yr - 2020;
+      ctx.fillText(String(yr), px(idx, 80) - 12, H - 8);
+    }
+
+    if (hLineY !== null) {
+      ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = "#f87171"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(pad.l, py(hLineY)); ctx.lineTo(W - pad.r, py(hLineY)); ctx.stroke();
+      ctx.restore();
+    }
+
+    for (const s of seriesList) {
+      ctx.save();
+      if (s.dash) ctx.setLineDash(s.dash);
+      ctx.strokeStyle = s.color; ctx.lineWidth = s.lw || 2.4;
+      ctx.beginPath();
+      for (let i = 0; i < s.data.length; i++) {
+        const x = px(i, s.data.length), y = py(s.data[i]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function update() {
+    const ecs = parseFloat(document.getElementById("sl-ecs").value);
+    const abate = parseFloat(document.getElementById("sl-abate").value);
+    const adapt = parseFloat(document.getElementById("sl-adapt").value);
+    const kappa = parseFloat(document.getElementById("sl-kappa").value);
+    const wStar = parseFloat(document.getElementById("sl-wstar").value);
+    const disc = parseFloat(document.getElementById("sl-disc").value);
+
+    document.getElementById("val-ecs").textContent = `${ecs.toFixed(1)} °C`;
+    document.getElementById("val-abate").textContent = `${abate.toFixed(0)} %`;
+    document.getElementById("val-adapt").textContent = `+${adapt.toFixed(2)}`;
+    document.getElementById("val-kappa").textContent = `${kappa.toFixed(2)}`;
+    document.getElementById("val-wstar").textContent = `${wStar.toFixed(2)} °C`;
+    document.getElementById("val-disc").textContent = `${disc.toFixed(2)} %`;
+
+    const res = simulate(ecs, abate, adapt, kappa, wStar, disc, 1.0);
+    const endTemp = res.ts[res.ts.length - 1];
+    let tipYear = "Never";
+    for (let i = 0; i < res.ts.length; i++) { if (res.ts[i] >= wStar) { tipYear = String(2020 + i); break; } }
+
+    document.getElementById("kpi-temp").textContent = `+${endTemp.toFixed(2)} °C`;
+    document.getElementById("kpi-tip").textContent = `Tipping crossed: ${tipYear}`;
+    document.getElementById("kpi-scc-pice").textContent = `$${Math.max(0, res.sccPice).toFixed(1)}`;
+    document.getElementById("kpi-scc-twfe").textContent = `$${Math.max(0, res.sccTwfe).toFixed(1)}`;
+    const gap = res.sccPice > 1 ? ((res.sccTwfe - res.sccPice) / res.sccPice * 100) : 0;
+    document.getElementById("kpi-scc-gap").textContent = `TWFE Bias: ${gap.toFixed(1)}%`;
+    document.getElementById("kpi-dmg").textContent = `-${res.dmgPice[res.dmgPice.length - 1].toFixed(2)}`;
+    document.getElementById("kpi-adapt-end").textContent = `2100 Adaptation Stock: ${res.aEnd.toFixed(2)}`;
+
+    drawLineChart("cv-temp", [
+      { data: res.tsBase, color: "#64748b", dash: [4, 4], lw: 1.8 },
+      { data: res.ts, color: "#38bdf8", lw: 2.6 }
+    ], "°C", wStar);
+
+    drawLineChart("cv-dmg", [
+      { data: res.dmgTwfe, color: "#f87171", dash: [5, 3], lw: 2.0 },
+      { data: res.dmgStatic, color: "#34d399", dash: [3, 3], lw: 2.0 },
+      { data: res.dmgPice, color: "#38bdf8", lw: 2.6 }
+    ], "Loss", null);
+  }
+
+  document.querySelectorAll(".ssp-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".ssp-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeSSP = btn.dataset.ssp;
+      update();
+    });
+  });
+  document.querySelectorAll("input[type='range']").forEach(el => el.addEventListener("input", update));
+  window.addEventListener("resize", update);
+  update();
+})();
+</script>
+</body>
+</html>
