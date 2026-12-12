@@ -1,0 +1,29 @@
+{
+  "title": "PICE 2.0: Physics-Informed Causal Econometrics",
+  "upload_type": "software",
+  "license": "MIT",
+  "version": "2.0.0",
+  "creators": [
+    {
+      "name": "Sarkodie, Samuel Asumadu",
+      "affiliation": "Independent Researcher",
+      "orcid": "0000-0001-5035-5983"
+    }
+  ],
+  "description": "Code and cross-language packages (Python, R, Stata) for Physics-Informed Causal Econometrics (PICE 2.0), coupling a two-box energy-balance climate emulator with Neyman-orthogonal double machine learning instrumental variables, tipping discovery, thermodynamic monotonicity constraints, and spatiotemporal Conley / wild-bootstrap inference.",
+  "keywords": [
+    "climate econometrics",
+    "double machine learning",
+    "social cost of carbon",
+    "energy-balance model",
+    "tipping points",
+    "causal inference"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/azontoghost/pice-climate-econometrics",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}

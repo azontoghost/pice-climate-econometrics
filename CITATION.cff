@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this software or replication code, please cite it using the metadata below."
+type: software
+title: "PICE 2.0: Physics-Informed Causal Econometrics"
+version: 2.0.0
+date-released: 2026-12-12
+license: MIT
+repository-code: "https://github.com/azontoghost/pice-climate-econometrics"
+url: "https://github.com/azontoghost/pice-climate-econometrics"
+authors:
+  - family-names: "Sarkodie"
+    given-names: "Samuel Asumadu"
+    email: "asumadusarkodiesamuel@yahoo.com"
+    affiliation: "Independent Researcher"
+    orcid: "https://orcid.org/0000-0001-5035-5983"
+keywords:
+  - climate econometrics
+  - double machine learning
+  - social cost of carbon
+  - energy-balance model
+  - tipping points
+  - causal inference
+preferred-citation:
+  type: article
+  title: "Physics-informed causal econometrics resolves out-of-distribution climate damage bias"
+  year: 2026
+  authors:
+    - family-names: "Sarkodie"
+      given-names: "Samuel Asumadu"
+      email: "asumadusarkodiesamuel@yahoo.com"
+      affiliation: "Independent Researcher"
+      orcid: "https://orcid.org/0000-0001-5035-5983"

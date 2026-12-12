@@ -10,8 +10,13 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [
-  { name = "PICE Climate Econometrics Contributors" }
+  { name = "Samuel Asumadu Sarkodie", email = "asumadusarkodiesamuel@yahoo.com" }
 ]
+
+[project.urls]
+Homepage = "https://github.com/azontoghost/pice-climate-econometrics"
+Repository = "https://github.com/azontoghost/pice-climate-econometrics"
+Issues = "https://github.com/azontoghost/pice-climate-econometrics/issues"
 dependencies = [
   "numpy>=1.24.0",
   "pandas>=2.0.0",

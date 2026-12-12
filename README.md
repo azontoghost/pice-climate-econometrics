@@ -68,3 +68,19 @@ estat scc
   ```
 * **Open Interactive Policy Simulator & Diagnostic Report:**
   Open `dashboard/index.html` and `output/pice_report.html` directly in any browser (zero server required).
+
+---
+
+## 3. Citation & License
+
+This codebase is released under the [MIT License](LICENSE). See [CITATION.cff](CITATION.cff) or cite:
+
+```bibtex
+@software{sarkodie2026pice,
+  author  = {Sarkodie, Samuel Asumadu},
+  title   = {{PICE 2.0: Physics-Informed Causal Econometrics}},
+  version = {2.0.0},
+  year    = {2026},
+  url     = {https://github.com/azontoghost/pice-climate-econometrics}
+}
+```
