@@ -27,7 +27,7 @@ jobs:
       - name: Assemble GitHub Pages static bundle
         run: |
           mkdir -p _site/dashboard
-          cp dashboard/index.html _site/index.html
+          cp dashboard/index.html dashboard/pice_data.js _site/
           cp dashboard/index.html dashboard/pice_data.js _site/dashboard/
 
       - name: Upload Pages artifact

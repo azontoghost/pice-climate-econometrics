@@ -69,7 +69,7 @@ estat scc
   python examples/reestimate_bhm_vs_pice.py
   ```
 * **Open Interactive Policy Simulator & Diagnostic Report:**
-  Open `dashboard/index.html` and `output/pice_report.html` directly in any browser (zero server required).
+  Explore live online at https://azontoghost.github.io/pice-climate-econometrics/ or open `dashboard/index.html` and `output/pice_report.html` directly in any browser (zero server required).
 
 ---
 
