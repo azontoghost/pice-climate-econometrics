@@ -1,5 +1,7 @@
 # PICE 2.0: Physics-Informed Causal Econometrics
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25138387.svg)](https://doi.org/10.5281/zenodo.25138387)
+
 **PICE 2.0** couples a discrete **Two-Box Energy Balance Model (Block A)** with a **Neyman-orthogonal Double Machine Learning IV estimator (Block B)**, featuring:
 1. **Data-Driven Tipping Discovery ($\hat{W}^*$)** + cluster-wild-bootstrapped Hansen sup-Wald test.
 2. **Fuller-Modified LIML & Shape-Constrained I-Splines** eliminating finite-sample weak-IV tail spikes.
@@ -81,6 +83,7 @@ This codebase is released under the [MIT License](LICENSE). See [CITATION.cff](C
   title   = {{PICE 2.0: Physics-Informed Causal Econometrics}},
   version = {2.0.0},
   year    = {2026},
+  doi     = {10.5281/zenodo.25138387},
   url     = {https://github.com/azontoghost/pice-climate-econometrics}
 }
 ```

@@ -5,6 +5,14 @@ title: "PICE 2.0: Physics-Informed Causal Econometrics"
 version: 2.0.0
 date-released: 2026-12-12
 license: MIT
+doi: "10.5281/zenodo.25138387"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25138387"
+    description: "Zenodo archival DOI for v2.0.0"
+  - type: doi
+    value: "10.5281/zenodo.25138386"
+    description: "Zenodo concept DOI for all versions"
 repository-code: "https://github.com/azontoghost/pice-climate-econometrics"
 url: "https://github.com/azontoghost/pice-climate-econometrics"
 authors:
