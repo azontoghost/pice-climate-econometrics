@@ -8,7 +8,7 @@ version = "2.0.0"
 description = "Physics-Informed Causal Econometrics (PICE 2.0): Two-Box EBM + DML-IV with Tipping Discovery and Adaptation Decay"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = { text = "Apache-2.0" }
 authors = [
   { name = "Samuel Asumadu Sarkodie", email = "asumadusarkodiesamuel@yahoo.com" }
 ]
