@@ -75,7 +75,7 @@ estat scc
 
 ## 3. Citation & License
 
-This codebase is released under the [MIT License](LICENSE). See [CITATION.cff](CITATION.cff) or cite:
+This codebase is released under the [Apache-2.0 License](LICENSE). See [CITATION.cff](CITATION.cff) or cite:
 
 ```bibtex
 @software{sarkodie2026pice,

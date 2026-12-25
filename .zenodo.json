@@ -1,7 +1,7 @@
 {
   "title": "PICE 2.0: Physics-Informed Causal Econometrics",
   "upload_type": "software",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "version": "2.0.0",
   "creators": [
     {
